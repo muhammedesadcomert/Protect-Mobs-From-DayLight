@@ -6,30 +6,36 @@ plugins {
 }
 
 subprojects {
-    apply plugin: 'java'
-    apply plugin: 'me.modmuss50.mod-publish-plugin'
+    def modBaseName = rootProject.property('archives_base_name').toString()
+    def licenseFile = rootProject.file('LICENSE')
+    def leafProjects = subprojects.findAll { it.childProjects.isEmpty() }
 
-    group = rootProject.property('maven_group')
-    version = rootProject.property('mod_version')
+    configure(leafProjects) {
+        apply plugin: 'java'
+        apply plugin: 'me.modmuss50.mod-publish-plugin'
 
-    repositories {
-        maven {
-            name = 'Shedaniel'
-            url = 'https://maven.shedaniel.me/'
+        group = rootProject.property('maven_group')
+        version = rootProject.property('mod_version')
+
+        repositories {
+            maven {
+                name = 'Shedaniel'
+                url = 'https://maven.shedaniel.me/'
+            }
+            maven {
+                name = 'TerraformersMC'
+                url = 'https://maven.terraformersmc.com/'
+            }
         }
-        maven {
-            name = 'TerraformersMC'
-            url = 'https://maven.terraformersmc.com/'
+
+        tasks.withType(JavaCompile).configureEach {
+            options.encoding = 'UTF-8'
         }
-    }
 
-    tasks.withType(JavaCompile).configureEach {
-        options.encoding = 'UTF-8'
-    }
-
-    tasks.withType(Jar).configureEach {
-        from(rootProject.file('LICENSE')) {
-            rename { "${it}_${rootProject.property('archives_base_name')}" }
+        tasks.withType(Jar).configureEach {
+            from(licenseFile) {
+                rename { "${it}_${modBaseName}" }
+            }
         }
     }
 }
@@ -112,9 +118,9 @@ tasks.register('runServerNeoForge26_3') {
 tasks.register('collectJars', Copy) {
     group = 'protectmobs'
     description = 'Builds all 4 loader/version targets and copies JARs to build/libs.'
-    dependsOn subprojects.collect { it.tasks.named('build') }
+    dependsOn leafProjects.collect { it.tasks.named('build') }
     into layout.buildDirectory.dir('libs')
-    from(subprojects.collect { it.layout.buildDirectory.dir('libs') }) {
+    from(leafProjects.collect { it.layout.buildDirectory.dir('libs') }) {
         include '*.jar'
         exclude '*-sources.jar', '*-dev.jar', '*-shadow.jar'
     }
