@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.muhammedesadcomert.protectmobsfromdaylight.mixin",
+  "compatibilityLevel": "${mixin_compatibility_level}",${mixin_refmap_line}
+  "mixins": [
+    "MobMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

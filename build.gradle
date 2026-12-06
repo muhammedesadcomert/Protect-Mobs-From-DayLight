@@ -1,0 +1,116 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.18.2' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.18.2' apply false
+    id 'net.neoforged.moddev' version '2.0.149' apply false
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
+}
+
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'me.modmuss50.mod-publish-plugin'
+
+    group = rootProject.property('maven_group')
+    version = rootProject.property('mod_version')
+
+    repositories {
+        maven {
+            name = 'Shedaniel'
+            url = 'https://maven.shedaniel.me/'
+        }
+        maven {
+            name = 'TerraformersMC'
+            url = 'https://maven.terraformersmc.com/'
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+
+    tasks.withType(Jar).configureEach {
+        from(rootProject.file('LICENSE')) {
+            rename { "${it}_${rootProject.property('archives_base_name')}" }
+        }
+    }
+}
+
+publishMods {
+    changelog = rootProject.file('CHANGELOG.md').text
+    type = STABLE
+    dryRun = providers.environmentVariable('PUBLISH_DRY_RUN').map { it.toBoolean() }.orElse(false)
+
+    github {
+        accessToken = providers.environmentVariable('GITHUB_TOKEN')
+        repository = rootProject.property('github_repository').toString()
+        commitish = providers.environmentVariable('GITHUB_REF_NAME').orElse('main')
+        tagName = "v${rootProject.property('mod_version')}"
+        displayName = "${rootProject.property('mod_name')} v${rootProject.property('mod_version')}"
+
+        file = project(':versions:26:fabric').tasks.named('jar').flatMap { it.archiveFile }
+        additionalFiles.from(
+            project(':versions:1.21:fabric').tasks.named('remapJar').flatMap { it.archiveFile },
+            project(':versions:1.21:neoforge').tasks.named('jar').flatMap { it.archiveFile },
+            project(':versions:26:neoforge').tasks.named('jar').flatMap { it.archiveFile }
+        )
+    }
+}
+
+// Dedicated single-target run & build tasks (under 'protectmobs' in IntelliJ Gradle view)
+tasks.register('runClientFabric1_21_1') {
+    group = 'protectmobs'
+    description = 'Runs only the Fabric 1.21.1 client.'
+    dependsOn ':versions:1.21:fabric:runClient'
+}
+
+tasks.register('runClientFabric26_3') {
+    group = 'protectmobs'
+    description = 'Runs only the Fabric 26.3 client.'
+    dependsOn ':versions:26:fabric:runClient'
+}
+
+tasks.register('runClientNeoForge1_21_1') {
+    group = 'protectmobs'
+    description = 'Runs only the NeoForge 1.21.1 client.'
+    dependsOn ':versions:1.21:neoforge:runNeoforgeClient1_21'
+}
+
+tasks.register('runClientNeoForge26_3') {
+    group = 'protectmobs'
+    description = 'Runs only the NeoForge 26.3 client.'
+    dependsOn ':versions:26:neoforge:runNeoforgeClient26'
+}
+
+tasks.register('runServerFabric1_21_1') {
+    group = 'protectmobs'
+    description = 'Runs only the Fabric 1.21.1 server.'
+    dependsOn ':versions:1.21:fabric:runServer'
+}
+
+tasks.register('runServerFabric26_3') {
+    group = 'protectmobs'
+    description = 'Runs only the Fabric 26.3 server.'
+    dependsOn ':versions:26:fabric:runServer'
+}
+
+tasks.register('runServerNeoForge1_21_1') {
+    group = 'protectmobs'
+    description = 'Runs only the NeoForge 1.21.1 server.'
+    dependsOn ':versions:1.21:neoforge:runNeoforgeServer1_21'
+}
+
+tasks.register('runServerNeoForge26_3') {
+    group = 'protectmobs'
+    description = 'Runs only the NeoForge 26.3 server.'
+    dependsOn ':versions:26:neoforge:runNeoforgeServer26'
+}
+
+tasks.register('collectJars', Copy) {
+    group = 'protectmobs'
+    description = 'Builds all 4 loader/version targets and copies JARs to build/libs.'
+    dependsOn subprojects.collect { it.tasks.named('build') }
+    into layout.buildDirectory.dir('libs')
+    from(subprojects.collect { it.layout.buildDirectory.dir('libs') }) {
+        include '*.jar'
+        exclude '*-sources.jar', '*-dev.jar', '*-shadow.jar'
+    }
+}

@@ -1,0 +1,106 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap'
+}
+
+base {
+    archivesName = "${rootProject.property('archives_base_name')}-fabric-1.21.1+"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+}
+
+sourceSets {
+    main {
+        java.srcDirs = [
+            rootProject.file('common/src/main/java'),
+            rootProject.file('fabric/src/main/java')
+        ]
+        resources.srcDirs = [
+            rootProject.file('common/src/main/resources'),
+            rootProject.file('fabric/src/main/resources')
+        ]
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.property('mc_121_version')}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.property('fabric_loader_version')}"
+
+    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:${rootProject.property('mc_121_cloth_config_version')}") {
+        exclude(group: 'net.fabricmc.fabric-api')
+    }
+    modCompileOnly("com.terraformersmc:modmenu:${rootProject.property('mc_121_modmenu_version')}") {
+        exclude(group: 'net.fabricmc.fabric-api')
+    }
+
+    modLocalRuntime "net.fabricmc.fabric-api:fabric-api:${rootProject.property('mc_121_fabric_api_version')}"
+    modLocalRuntime("me.shedaniel.cloth:cloth-config-fabric:${rootProject.property('mc_121_cloth_config_version')}") {
+        exclude(group: 'net.fabricmc.fabric-api')
+    }
+    modLocalRuntime("com.terraformersmc:modmenu:${rootProject.property('mc_121_modmenu_version')}") {
+        exclude(group: 'net.fabricmc.fabric-api')
+    }
+}
+
+processResources {
+    def props = [
+        mod_id                   : rootProject.property('mod_id'),
+        mod_version              : rootProject.property('mod_version'),
+        mod_name                 : rootProject.property('mod_name'),
+        mod_description          : rootProject.property('mod_description'),
+        mod_authors              : rootProject.property('mod_authors'),
+        mod_homepage             : rootProject.property('mod_homepage'),
+        mod_sources              : rootProject.property('mod_sources'),
+        mod_issues               : rootProject.property('mod_issues'),
+        mod_license              : rootProject.property('mod_license'),
+        fabric_loader_version    : rootProject.property('fabric_loader_version'),
+        fabric_mc_version_range  : rootProject.property('mc_121_fabric_range'),
+        java_version             : '21',
+        mixin_compatibility_level: 'JAVA_21',
+        mixin_refmap_line        : "\n  \"refmap\": \"protectmobsfromdaylight.refmap.json\","
+    ]
+    inputs.properties props
+    filesMatching(['fabric.mod.json', 'protectmobsfromdaylight.mixins.json']) {
+        expand props
+    }
+}
+
+publishMods {
+    file = tasks.named('remapJar').flatMap { it.archiveFile }
+    changelog = rootProject.file('CHANGELOG.md').text
+    type = STABLE
+    displayName = "${rootProject.property('mod_name')} ${rootProject.property('mod_version')} (Fabric 1.21.1+)"
+    modLoaders.add('fabric')
+    dryRun = providers.environmentVariable('PUBLISH_DRY_RUN').map { it.toBoolean() }.orElse(false)
+
+    curseforge {
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        projectId = rootProject.property('curseforge_project_id').toString()
+        projectSlug = rootProject.property('curseforge_project_slug').toString()
+        client = true
+        server = true
+        minecraftVersionRange {
+            start = rootProject.property('mc_121_publish_start').toString()
+            end = rootProject.property('mc_121_publish_end').toString()
+        }
+        optional('cloth-config')
+        optional('modmenu')
+    }
+
+    modrinth {
+        accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+        projectId = rootProject.property('modrinth_project_id').toString()
+        minecraftVersionRange {
+            start = rootProject.property('mc_121_publish_start').toString()
+            end = rootProject.property('mc_121_publish_end').toString()
+        }
+        optional('cloth-config')
+        optional('modmenu')
+    }
+}

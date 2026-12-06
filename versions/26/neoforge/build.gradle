@@ -1,0 +1,106 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+base {
+    archivesName = "${rootProject.property('archives_base_name')}-neoforge-26.x"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+}
+
+sourceSets {
+    main {
+        java.srcDirs = [
+            rootProject.file('common/src/main/java'),
+            rootProject.file('neoforge/src/main/java')
+        ]
+        resources.srcDirs = [
+            rootProject.file('common/src/main/resources'),
+            rootProject.file('neoforge/src/main/resources')
+        ]
+    }
+}
+
+dependencies {
+    compileOnly "me.shedaniel.cloth:cloth-config-neoforge:${rootProject.property('mc_26_cloth_config_version')}"
+    runtimeOnly "me.shedaniel.cloth:cloth-config-neoforge:${rootProject.property('mc_26_cloth_config_version')}"
+}
+
+neoForge {
+    version = rootProject.property('mc_26_neoforge_version')
+
+    runs {
+        neoforgeClient26 {
+            client()
+        }
+        neoforgeServer26 {
+            server()
+        }
+    }
+
+    mods {
+        "${rootProject.property('mod_id')}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+processResources {
+    def props = [
+        mod_id                        : rootProject.property('mod_id'),
+        mod_version                   : rootProject.property('mod_version'),
+        mod_name                      : rootProject.property('mod_name'),
+        mod_description               : rootProject.property('mod_description'),
+        mod_authors                   : rootProject.property('mod_authors'),
+        mod_homepage                  : rootProject.property('mod_homepage'),
+        mod_issues                    : rootProject.property('mod_issues'),
+        mod_license                   : rootProject.property('mod_license'),
+        neoforge_loader_version_range : rootProject.property('neoforge_loader_version_range'),
+        neoforge_version_range        : rootProject.property('mc_26_neoforge_range'),
+        neoforge_mc_version_range     : rootProject.property('mc_26_neoforge_mc_range'),
+        mixin_compatibility_level     : 'JAVA_25',
+        mixin_refmap_line             : ''
+    ]
+    inputs.properties props
+    filesMatching(['META-INF/neoforge.mods.toml', 'protectmobsfromdaylight.mixins.json']) {
+        expand props
+    }
+}
+
+publishMods {
+    file = tasks.named('jar').flatMap { it.archiveFile }
+    changelog = rootProject.file('CHANGELOG.md').text
+    type = STABLE
+    displayName = "${rootProject.property('mod_name')} ${rootProject.property('mod_version')} (NeoForge 26.x)"
+    modLoaders.add('neoforge')
+    dryRun = providers.environmentVariable('PUBLISH_DRY_RUN').map { it.toBoolean() }.orElse(false)
+
+    curseforge {
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        projectId = rootProject.property('curseforge_project_id').toString()
+        projectSlug = rootProject.property('curseforge_project_slug').toString()
+        client = true
+        server = true
+        minecraftVersionRange {
+            start = rootProject.property('mc_26_publish_start').toString()
+            end = rootProject.property('mc_26_publish_end').toString()
+        }
+        optional('cloth-config')
+    }
+
+    modrinth {
+        accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+        projectId = rootProject.property('modrinth_project_id').toString()
+        minecraftVersionRange {
+            start = rootProject.property('mc_26_publish_start').toString()
+            end = rootProject.property('mc_26_publish_end').toString()
+        }
+        optional('cloth-config')
+    }
+}

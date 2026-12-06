@@ -1,0 +1,12 @@
+{
+  "config.protectmobsfromdaylight.title": "Protect Mobs From Daylight",
+  "config.protectmobsfromdaylight.category.general": "General",
+  "config.protectmobsfromdaylight.mode": "Filter Mode",
+  "config.protectmobsfromdaylight.mode.blacklist": "Blacklist (Protect all except listed)",
+  "config.protectmobsfromdaylight.mode.whitelist": "Whitelist (Protect only listed)",
+  "config.protectmobsfromdaylight.mode.tooltip": "Blacklist protects every mob except the ones in the list. Whitelist protects only the mobs in the list.",
+  "config.protectmobsfromdaylight.mobs": "Mob List",
+  "config.protectmobsfromdaylight.mobs.tooltip": "Add entity IDs such as minecraft:zombie, minecraft:skeleton, or just zombie.",
+  "config.protectmobsfromdaylight.mobs.error.empty": "Mob ID cannot be empty.",
+  "config.protectmobsfromdaylight.mobs.error.unknown": "Unknown entity ID: %s"
+}

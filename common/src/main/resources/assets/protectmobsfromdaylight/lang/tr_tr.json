@@ -1,0 +1,12 @@
+{
+  "config.protectmobsfromdaylight.title": "Protect Mobs From Daylight",
+  "config.protectmobsfromdaylight.category.general": "Genel",
+  "config.protectmobsfromdaylight.mode": "Filtre Modu",
+  "config.protectmobsfromdaylight.mode.blacklist": "Blacklist (Listedekiler hariç tümünü koru)",
+  "config.protectmobsfromdaylight.mode.whitelist": "Whitelist (Sadece listedekileri koru)",
+  "config.protectmobsfromdaylight.mode.tooltip": "Blacklist listedekiler dışındaki tüm mobları güneşten korur. Whitelist ise yalnızca listedeki mobları korur.",
+  "config.protectmobsfromdaylight.mobs": "Mob Listesi",
+  "config.protectmobsfromdaylight.mobs.tooltip": "minecraft:zombie, minecraft:skeleton veya doğrudan zombie gibi varlık kimlikleri ekleyin.",
+  "config.protectmobsfromdaylight.mobs.error.empty": "Mob kimliği boş olamaz.",
+  "config.protectmobsfromdaylight.mobs.error.unknown": "Bilinmeyen varlık kimliği: %s"
+}
