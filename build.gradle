@@ -118,9 +118,10 @@ tasks.register('runServerNeoForge26_3') {
 tasks.register('collectJars', Copy) {
     group = 'protectmobs'
     description = 'Builds all 4 loader/version targets and copies JARs to build/libs.'
-    dependsOn leafProjects.collect { it.tasks.named('build') }
+    def targets = project.subprojects.findAll { it.childProjects.isEmpty() }
+    dependsOn targets.collect { it.tasks.named('build') }
     into layout.buildDirectory.dir('libs')
-    from(leafProjects.collect { it.layout.buildDirectory.dir('libs') }) {
+    from(targets.collect { it.layout.buildDirectory.dir('libs') }) {
         include '*.jar'
         exclude '*-sources.jar', '*-dev.jar', '*-shadow.jar'
     }
