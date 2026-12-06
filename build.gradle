@@ -34,6 +34,11 @@ subprojects {
     }
 }
 
+evaluationDependsOn(':versions:1.21:fabric')
+evaluationDependsOn(':versions:1.21:neoforge')
+evaluationDependsOn(':versions:26:fabric')
+evaluationDependsOn(':versions:26:neoforge')
+
 publishMods {
     changelog = rootProject.file('CHANGELOG.md').text
     type = STABLE
