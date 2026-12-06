@@ -5,6 +5,9 @@ plugins {
     id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
 }
 
+group = rootProject.property('maven_group')
+version = rootProject.property('mod_version')
+
 subprojects {
     def modBaseName = rootProject.property('archives_base_name').toString()
     def licenseFile = rootProject.file('LICENSE')
